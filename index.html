@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zonas XR Impacto y Uso</title>
+<link rel="icon" href="data:,">
+<style>
+/* Plan: tablero institucional Tec (azul marino + azul eléctrico), tarjetas claras sobre fondo azulado; una columna que se abre a dos en pantallas anchas. */
+:root{
+  --bg:#EEF2FA; --card:#FFFFFF; --card2:#F6F8FD; --line:#D7E1F3; --ink:#12234F; --mut:#5B6B8C;
+  --acc:#0028B7; --acc-soft:#E3EAFB; --navy:#12306B; --good:#14804A; --bad:#C0392B; --warn:#B26A00;
+  --r-cdmx:#0028B7; --r-co:#0E8AA8; --r-mty:#E08A00; --r-no:#7A4FC6; --r-prepa:#D6336C; --r-none:#8A94A8;
+  --font:Calibri,Carlito,"Segoe UI",system-ui,-apple-system,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1430; --card:#131E3D; --card2:#182549; --line:#2A3A66; --ink:#E8EDFB; --mut:#9DB0D6;
+    --acc:#7C98FF; --acc-soft:#1E2D5C; --navy:#A9BEFF; --good:#4CC38A; --bad:#FF7B6B; --warn:#F2B04A;
+    --r-cdmx:#7C98FF; --r-co:#3CC3DC; --r-mty:#F2A93B; --r-no:#A98BEA; --r-prepa:#F06C9B; --r-none:#8A94A8;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1430; --card:#131E3D; --card2:#182549; --line:#2A3A66; --ink:#E8EDFB; --mut:#9DB0D6;
+  --acc:#7C98FF; --acc-soft:#1E2D5C; --navy:#A9BEFF; --good:#4CC38A; --bad:#FF7B6B; --warn:#F2B04A;
+  --r-cdmx:#7C98FF; --r-co:#3CC3DC; --r-mty:#F2A93B; --r-no:#A98BEA; --r-prepa:#F06C9B; --r-none:#8A94A8;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:26px;line-height:1.15;margin:0;color:var(--navy);text-wrap:balance}
+h2{font-size:17px;margin:0 0 2px;color:var(--navy);text-wrap:balance}
+.sub{color:var(--mut);margin:0;font-size:14px}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.card .hint{color:var(--mut);font-size:13px;margin:0 0 12px}
+.grid2{display:grid;grid-template-columns:1fr;gap:16px}
+@media (min-width:900px){.grid2{grid-template-columns:1fr 1fr}}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* carga de archivo */
+.load{display:flex;flex-wrap:wrap;gap:14px;align-items:center;border-style:dashed;border-width:2px;border-color:var(--line);background:var(--card2)}
+.load.drag{border-color:var(--acc);background:var(--acc-soft)}
+.load .what{flex:1 1 280px;min-width:0}
+.load .what strong{display:block;font-size:16px;color:var(--navy)}
+.load .what span{color:var(--mut);font-size:13px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 16px;font-weight:700;display:inline-block}
+:root[data-theme="dark"] .btn{color:#0C1430}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#0C1430}}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.tools label.btn{color:#fff;font-size:15px}
+.tools label.btn.ghost{color:var(--acc)}
+:root[data-theme="dark"] .tools label.btn:not(.ghost){color:#0C1430}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tools label.btn:not(.ghost){color:#0C1430}}
+.btn:hover{filter:brightness(1.08)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tools label{font-size:13px;color:var(--mut);display:flex;gap:6px;align-items:center}
+.tools input[type=date]{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+.status{font-size:13px;color:var(--mut);width:100%}
+.status.err{color:var(--bad);font-weight:700}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--acc-soft);color:var(--acc);font-weight:700}
+.tag.sample{background:#FFF1D6;color:#8A5200}
+:root[data-theme="dark"] .tag.sample{background:#3A2C0C;color:#F2B04A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tag.sample{background:#3A2C0C;color:#F2B04A}}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.kpi.main{background:var(--navy);border-color:var(--navy);color:#fff;grid-column:span 1}
+:root[data-theme="dark"] .kpi.main{background:var(--acc-soft);color:var(--ink);border-color:var(--line)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kpi.main{background:var(--acc-soft);color:var(--ink);border-color:var(--line)}}
+.kpi .l{font-size:13px;color:var(--mut)}
+.kpi.main .l{color:inherit;opacity:.8}
+.kpi .v{font-size:32px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi .s{font-size:12.5px;color:var(--mut);margin-top:2px}
+.kpi.main .s{color:inherit;opacity:.8}
+.chip{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;margin-top:6px;font-variant-numeric:tabular-nums;background:var(--card2);color:var(--mut)}
+.chip.up{background:rgba(20,128,74,.14);color:var(--good)}
+.chip.down{background:rgba(192,57,43,.14);color:var(--bad)}
+.kpi.main .chip{background:rgba(255,255,255,.18);color:#fff}
+
+/* segmentado */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:var(--card);border:0;padding:5px 12px;font-size:13px;color:var(--mut)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--acc);color:#fff;font-weight:700}
+:root[data-theme="dark"] .seg button[aria-pressed="true"]{color:#0C1430}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .seg button[aria-pressed="true"]{color:#0C1430}}
+.cardhead{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.cardhead .seg{margin-left:auto}
+
+/* gráfica de columnas */
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .axis{fill:var(--mut);font-size:11px;font-family:var(--font)}
+.chart .bar{fill:var(--acc)}
+.chart .bar.partial{fill-opacity:.45;stroke:var(--acc);stroke-dasharray:3 2}
+.chart .bar:hover{fill-opacity:.8}
+.chart .val{fill:var(--ink);font-size:11px;font-family:var(--font);font-weight:700}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:6px 9px;border-radius:6px;white-space:nowrap;z-index:5;display:none;line-height:1.35}
+.legendnote{font-size:12px;color:var(--mut);margin-top:6px}
+.swatch{display:inline-block;width:12px;height:10px;border:1px dashed var(--acc);background:rgba(0,40,183,.35);vertical-align:-1px;margin-right:4px}
+
+/* barras horizontales */
+.rows{display:flex;flex-direction:column;gap:5px}
+.rowh{display:grid;grid-template-columns:minmax(76px,128px) 1fr 58px 58px;gap:8px;align-items:center;font-size:14px}
+.rowh.head{font-size:12px;color:var(--mut)}
+.rowh .nm{display:flex;gap:6px;align-items:center;min-width:0;overflow-wrap:anywhere}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--r-none)}
+.barbg{height:14px;background:var(--card2);border-radius:4px;overflow:hidden}
+.barfg{height:100%;border-radius:4px;background:var(--acc)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.num.b{font-weight:700}
+.num.m{color:var(--mut)}
+.regleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mut);margin-bottom:10px}
+.regleg span{display:inline-flex;gap:5px;align-items:center}
+
+/* tablas */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:700;white-space:nowrap;background:var(--card2);position:sticky;top:0}
+th.sortable{cursor:pointer}
+th.sortable:hover{color:var(--acc)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.nm{min-width:180px}
+.pill{display:inline-block;border-radius:99px;font-size:12px;padding:1px 8px;white-space:nowrap}
+.pill.c{background:var(--acc-soft);color:var(--acc)}
+.pill.s{background:rgba(224,138,0,.18);color:var(--warn)}
+.pill.u{background:var(--card2);color:var(--mut);border:1px solid var(--line)}
+.heat td.h{text-align:right;font-variant-numeric:tabular-nums}
+.ufbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}
+.ufbar input[type=search],.ufbar select{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 9px}
+.ufbar input[type=search]{flex:1 1 200px;min-width:0}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 12px;font-size:14px}
+.facts b{font-variant-numeric:tabular-nums}
+.more{margin-top:10px}
+.diverge{position:relative;height:14px;min-width:120px;background:var(--card2);border-radius:4px}
+.diverge i{position:absolute;top:0;bottom:0;border-radius:3px}
+.diverge:after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--mut)}
+.neg{color:var(--bad)} .pos{color:var(--good)}
+ol.rules{margin:0;padding-left:20px;display:grid;gap:6px}
+ol.rules li{max-width:100ch}
+.empty{color:var(--mut);padding:14px 0}
+@media (max-width:520px){
+  .rowh{grid-template-columns:minmax(64px,100px) 1fr 50px 50px;gap:6px;font-size:13px}
+  .kpi .v{font-size:26px}
+}
+@media (prefers-reduced-motion:no-preference){.barfg{transition:width .25s ease}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+
+  <div class="head">
+    <div>
+      <h1>Zonas XR: impacto y uso</h1>
+      <p class="sub" id="period">—</p>
+    </div>
+    <span class="tag" id="srctag"></span>
+  </div>
+
+  <div class="card load" id="drop">
+    <div class="what">
+      <strong>Sube el reporte de reservas de Mostla</strong>
+      <span>Arrastra el archivo aquí o elígelo. Acepta .xls, .xlsx y .csv. Se procesa en tu navegador y no se envía a ningún lado.</span>
+    </div>
+    <div class="tools">
+      <label class="btn" for="file">Elegir archivo</label>
+      <input id="file" type="file" accept=".xls,.xlsx,.csv" hidden>
+      <label class="btn ghost" for="file2" id="cmpbtn">Comparar con otro archivo</label>
+      <input id="file2" type="file" accept=".xls,.xlsx,.csv" hidden>
+      <button class="btn ghost" id="cmpclear" type="button" hidden>Quitar comparación</button>
+    </div>
+    <div class="tools" id="range" hidden>
+      <label>Del <input type="date" id="from"></label>
+      <label>Al <input type="date" id="to"></label>
+      <button class="btn ghost" id="rangereset" type="button">Todo el archivo</button>
+    </div>
+    <div class="status" id="status" role="status"></div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="card" id="cmpcard" hidden>
+    <div class="cardhead"><div><h2>Comparación entre periodos</h2><p class="hint" id="cmpnote"></p></div></div>
+    <div class="grid2">
+      <div class="tw"><table id="cmpkpi"></table></div>
+      <div class="tw" style="max-height:380px;overflow-y:auto"><table id="cmpzone"></table></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="cardhead">
+      <div><h2>Evolución en el tiempo</h2><p class="hint" id="timehint">Alumnos impactados por periodo, según la fecha de la reserva.</p></div>
+      <div class="tools">
+        <div class="seg" id="segmetric" role="group" aria-label="Métrica">
+          <button type="button" data-v="alu" aria-pressed="true">Alumnos</button>
+          <button type="button" data-v="ses" aria-pressed="false">Sesiones</button>
+        </div>
+        <div class="seg" id="seggran" role="group" aria-label="Periodo">
+          <button type="button" data-v="w" aria-pressed="true">Semana</button>
+          <button type="button" data-v="m" aria-pressed="false">Mes</button>
+        </div>
+      </div>
+    </div>
+    <div class="chart" id="timechart"><div class="tip" id="tip"></div></div>
+    <div class="legendnote" id="partialnote"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Por zona</h2>
+      <p class="hint">Ordenadas por alumnos impactados.</p>
+      <div class="regleg" id="regleg"></div>
+      <div class="rows" id="zonelist"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+      <div class="card">
+        <h2>Por escuela</h2>
+        <p class="hint">Alumnos impactados y sesiones de uso.</p>
+        <div class="rows" id="esclist"></div>
+      </div>
+      <div class="card">
+        <h2>Por tipo de reserva</h2>
+        <p class="hint">Servicio elegido al reservar.</p>
+        <div class="rows" id="svclist"></div>
+      </div>
+      <div class="card">
+        <div class="cardhead"><div><h2>Por región</h2></div></div>
+        <div class="rows" id="reglist"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="cardhead">
+      <div><h2>Escuela por región</h2><p class="hint">Cuántos alumnos o sesiones aporta cada escuela en cada región.</p></div>
+      <div class="seg" id="segmx" role="group" aria-label="Métrica de la matriz">
+        <button type="button" data-v="alu" aria-pressed="true">Alumnos</button>
+        <button type="button" data-v="ses" aria-pressed="false">Sesiones</button>
+      </div>
+    </div>
+    <div class="tw"><table class="heat" id="mx"></table></div>
+  </div>
+
+  <div class="card">
+    <h2>Alumnos impactados por UF</h2>
+    <p class="hint">Unidad de Formación declarada en la reserva. No son alumnos distintos: un grupo que viene varias veces suma cada vez.</p>
+    <div class="facts" id="uffacts"></div>
+    <div class="ufbar">
+      <input type="search" id="ufq" placeholder="Buscar por clave o nombre" aria-label="Buscar UF">
+      <select id="uftipo" aria-label="Tipo de UF">
+        <option value="">Todos los tipos</option>
+        <option value="Con clave">Con clave</option>
+        <option value="Sin clave (solo nombre)">Sin clave (solo nombre)</option>
+        <option value="Sin UF identificada">Sin UF identificada</option>
+      </select>
+    </div>
+    <div class="tw" style="max-height:560px;overflow-y:auto"><table id="uftable"></table></div>
+    <button class="btn ghost more" id="ufmore" type="button" hidden></button>
+  </div>
+
+  <div class="card">
+    <h2>Cómo se cuenta</h2>
+    <p class="hint">Mismas reglas que el reporte en Excel, para que los números coincidan.</p>
+    <ol class="rules">
+      <li>Se excluyen las reservas canceladas; se muestran aparte.</li>
+      <li>Alumnos declarados: en reservas de profesores, "Cantidad de estudiantes"; en las de estudiantes, "¿Cuántas personas utilizarán la estación?".</li>
+      <li>No cuentan los bloqueos: clave con "mantenimiento", clave "*" con 0 alumnos, o reserva de más de 60 minutos con 1 alumno o menos.</li>
+      <li>Una sesión única es el mismo día, hora, zona, persona que reserva y cantidad declarada. Si reservó varias estaciones a la vez, cuenta una sola vez. La persona es el correo del cliente; si la reserva no trae correo (la creó un administrador), el nombre completo del formulario.</li>
+      <li>Solo se suman cantidades de 1 a 60. Con otro valor la sesión cuenta, pero queda "sin conteo".</li>
+      <li>Zona: columna Location. Si está vacía se deduce del prefijo de la estación (MTY 01 es Zona XR MTY). La región viene del KickOff Zonas XR v2; PrepaTEC va aparte.</li>
+      <li>UF: clave del formulario sin grupo ni sección (PC1004.302 es PC1004). Un profesor sin clave pero con nombre se une a la UF con clave si el nombre coincide; si no, aparece como "Sin clave: nombre".</li>
+      <li>Un profesor con varios horarios el mismo día cuenta cada horario como sesión. Esa regla puede sobrecontar cerca de 8% y es la misma para todos los periodos.</li>
+    </ol>
+  </div>
+</div>
+
+<script src="vendor/xlsx.full.min.js"></script>
+<script>
+/* Motor de conteo Zonas XR — Impacto y Uso. Entrada: filas (array de arrays) de un export de Mostla. */
+(function (root) {
+  'use strict';
+  var ESC_MAP = {
+    'Preparatoria': 'Preparatoria',
+    'EIC': 'EIC Ingeniería y Ciencias',
+    'EN': 'EN Negocios',
+    'EAAD': 'EAAD Arquitectura, Arte y Diseño',
+    'EHE': 'EHE Humanidades y Educación',
+    'EMCS': 'EMCS Medicina y Cs. de la Salud',
+    'ECSG': 'ECSG Cs. Sociales y Gobierno'
+  };
+  var REGION = {
+    'Zona XR CCM': 'CDMX', 'Zona XR CEM': 'CDMX', 'Zona XR CSF': 'CDMX', 'Zona XR TOL': 'CDMX',
+    'Zona XR Ciudad Obregon': 'Centro-Occidente', 'Zona XR Cuernavaca': 'Centro-Occidente', 'Zona XR GDA': 'Centro-Occidente',
+    'Zona XR Hidalgo': 'Centro-Occidente', 'Zona XR PUE': 'Centro-Occidente', 'Zona XR QRO': 'Centro-Occidente', 'Zona XR SAL': 'Centro-Occidente',
+    'Zona XR MTY': 'MTY',
+    'Zona XR CHI': 'Noroeste', 'Zona XR Ciudad Juarez': 'Noroeste', 'Zona XR Laguna': 'Noroeste', 'Zona XR Leon': 'Noroeste',
+    'Zona XR SIN': 'Noroeste', 'Zona XR SLP': 'Noroeste', 'Zona XR SON': 'Noroeste',
+    'PrepaTEC CSC': 'PrepaTEC', 'PrepaTEC CVA': 'PrepaTEC', 'PrepaTEC EGL': 'PrepaTEC', 'PrepaTEC EGS': 'PrepaTEC', 'PrepaTEC Esmeralda': 'PrepaTEC',
+    'PrepaTEC CCU': 'PrepaTEC', 'Mostla Monterrey': 'MTY', 'Mostla Querétaro': 'Centro-Occidente'
+  };
+  var BAD = ['', 'ninguna', 'xxx', 'sin materia', '*', '.', '-', 'na', 'n/a', 'no aplica', 'ninguno', 'x', 'xx', 'xxxx', 'sin asesoria', 'no', '0', 'sin uf', 'sin clave'];
+  var EXCL = ['explor', 'evento', 'visita', 'tbd', 'clave', 'no hay', 'ceddie', 'curso para', 'herramienta', 'demo', 'muestra', 'prueba', 'real de platas', 'nombre', 'sesion', 'taller', 'capacitacion', 'induccion', 'mantenimiento'];
+  var ALIAS = { 'C1004': 'PC1004', 'AVV1011': 'AV1011' };
+  var SINUF = 'Sin UF identificada (exploración o clave no válida)';
+  var CODE = /(?<![A-Z0-9])([A-Z]{1,3})-?(\d{4})([A-Z]?)/;
+
+  function stripAcc(s) { return String(s).normalize('NFKD').replace(/[̀-ͯ]/g, ''); }
+  function isStr(v) { return typeof v === 'string'; }
+
+  // Convierte un valor del formulario en número, texto o null (misma lógica que el reporte en Excel)
+  function num(v) {
+    if (v === null || v === undefined) return null;
+    var s = String(v).trim().replace(/,/g, '');
+    if (s === '') return String(v).trim();
+    if (/^(nan|[+-]?inf(inity)?)$/i.test(s)) return 'inf';
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)) return String(v).trim();
+    var f = Number(s);
+    if (!isFinite(f)) return 'inf';
+    return f;
+  }
+  function isNum(v) { return typeof v === 'number'; }
+
+  function parseDate(v) {
+    if (v === null || v === undefined || v === '') return null;
+    if (typeof v === 'number') return Date.UTC(1899, 11, 30) + Math.floor(v) * 864e5;
+    var s = String(v).trim(), m;
+    if ((m = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/))) return Date.UTC(+m[3], +m[1] - 1, +m[2]);
+    if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})/))) return Date.UTC(+m[1], +m[2] - 1, +m[3]);
+    return null;
+  }
+  function parseClock(t) {
+    var m = String(t).trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+    if (!m) return null;
+    var h = +m[1] % 12; if (m[3].toUpperCase() === 'PM') h += 12;
+    return h * 60 + (+m[2]);
+  }
+  function duration(t, svc) {
+    if (isStr(t) && t.indexOf('-') >= 0) {
+      var p = t.split('-'), a = parseClock(p[0]), b = parseClock(p[1]);
+      if (a !== null && b !== null) return b - a;
+    }
+    return svc.indexOf('ESTUDIANTES - 30') === 0 ? 30 : 60;
+  }
+  function startMin(t) {
+    if (isStr(t) && t.indexOf('-') >= 0) { var a = parseClock(t.split('-')[0]); if (a !== null) return a; }
+    return 0;
+  }
+  function ufCode() {
+    for (var i = 0; i < arguments.length; i++) {
+      var t = arguments[i];
+      if (isStr(t)) {
+        var m = CODE.exec(stripAcc(t).toUpperCase());
+        if (m) return m[1] + m[2] + m[3];
+      }
+    }
+    return null;
+  }
+  function norm(s) { return stripAcc(String(s)).trim().toLowerCase().replace(/\s+/g, ' ').replace(/lavida/g, 'la vida'); }
+  function mostCommon(arr) {
+    var c = new Map(), best = null, bn = 0;
+    arr.forEach(function (x) { c.set(x, (c.get(x) || 0) + 1); });
+    c.forEach(function (n, k) { if (n > bn) { bn = n; best = k; } });
+    return best;
+  }
+  function cmp(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
+
+  function findHeader(aoa) {
+    for (var i = 0; i < Math.min(aoa.length, 15); i++) {
+      var r = (aoa[i] || []).map(function (c) { return c === null || c === undefined ? '' : String(c).trim(); });
+      if (r.indexOf('Date') >= 0 && r.indexOf('Service') >= 0) return i;
+    }
+    return -1;
+  }
+
+  // aoa: filas del archivo. opts: {from, to} en ms UTC (opcional).
+  function loadRows(aoa) {
+    var h = findHeader(aoa);
+    if (h < 0) throw new Error('No encontré las columnas "Date" y "Service".');
+    var head = aoa[h].map(function (c) { return c === null || c === undefined ? '' : String(c).trim(); });
+    var idx = function (name) { return head.indexOf(name); };
+    var pre = function (p) { for (var i = 0; i < head.length; i++) if (head[i].indexOf(p) === 0) return i; return -1; };
+    var C = {
+      date: idx('Date'), time: idx('Time'), svc: idx('Service'), prov: idx('Service provider'), loc: idx('Location'),
+      code: pre('Código de reserva'), email: idx('Client email'), canc: idx('Is cancelled'),
+      esc: pre('Escuela a la que'), cant: pre('Cantidad de estudiantes'), pers: pre('¿Cuántas personas'),
+      cl: pre('Clave del la UF'), nm: pre('Nombre de la UF'), cc: pre('Si reservas por una actividad'),
+      nom: idx('Nombre completo'), cby: idx('Created by')
+    };
+    ['date', 'svc', 'prov', 'canc'].forEach(function (k) { if (C[k] < 0) throw new Error('Falta la columna requerida: ' + k); });
+    var get = function (r, i) {
+      if (i < 0) return null; var v = r[i];
+      if (v === null || v === undefined) return null;
+      if (typeof v === 'string' && v === '') return null;
+      return typeof v === 'string' ? v : String(v);
+    };
+    var rows = [];
+    for (var i = h + 1; i < aoa.length; i++) {
+      var r = aoa[i]; if (!r) continue;
+      var d = parseDate(r[C.date]); if (d === null) continue;
+      rows.push({
+        fecha: d, time: get(r, C.time), svc: get(r, C.svc) || '', prov: get(r, C.prov) || '', loc: get(r, C.loc),
+        code: get(r, C.code), email: get(r, C.email), canc: get(r, C.canc) !== 'No',
+        esc: get(r, C.esc), cant: get(r, C.cant), pers: get(r, C.pers), cl: get(r, C.cl), nm: get(r, C.nm), cc: get(r, C.cc),
+        nom: get(r, C.nom), cby: get(r, C.cby)
+      });
+    }
+    return rows;
+  }
+
+  function compute(allRows, opts) {
+    opts = opts || {};
+    var rows = allRows.filter(function (r) { return (opts.from == null || r.fecha >= opts.from) && (opts.to == null || r.fecha <= opts.to); });
+    var total = rows.length, canc = rows.filter(function (r) { return r.canc; }).length;
+    var r = rows.filter(function (x) { return !x.canc; }).map(function (x) { return Object.assign({}, x); });
+    // Zona
+    var pm = {}, tmp = {};
+    r.forEach(function (x) {
+      x.pref = x.prov.replace(/\s*(Estacion\s*)?\d+$/, '').trim();
+      if (x.loc !== null) (tmp[x.pref] = tmp[x.pref] || []).push(x.loc);
+    });
+    Object.keys(tmp).forEach(function (k) { pm[k] = mostCommon(tmp[k]); });
+    var nloc = 0;
+    r.forEach(function (x) {
+      if (x.loc === null) nloc++;
+      var l = x.loc !== null ? x.loc.trim() : '';
+      x.zona = l || pm[x.pref] || 'Sin zona';
+      var k = x.esc ? x.esc.split(' - ')[0].trim() : null;
+      x.escuela = k === null ? 'Sin dato' : (ESC_MAP[k] || ('??' + k));
+      x.prof = x.svc.indexOf('PROFESORES') === 0;
+      x.decl = num(x.prof ? x.cant : x.pers);
+      x.dur = duration(x.time, x.svc);
+      x.smin = startMin(x.time);
+      var cl = stripAcc(x.cl === null ? '' : x.cl).trim().toLowerCase();
+      x.manual = cl.indexOf('mantenimiento') >= 0 || (cl === '*' && x.decl === 0);
+      var code = x.prof ? ufCode(x.cl, x.nm) : ufCode(x.cc);
+      x.uf_code = code; x.uf_nm = x.prof && x.nm !== null ? x.nm : null;
+      x.blk = x.manual || (x.dur > 60 && (!isNum(x.decl) || x.decl <= 1));
+    });
+    r.sort(function (a, b) {
+      return cmp(a.fecha, b.fecha) || cmp(a.smin, b.smin) || cmp(a.zona, b.zona) || cmp(a.prov, b.prov) || cmp(a.code || '', b.code || '');
+    });
+    var seen = new Set();
+    r.forEach(function (x) {
+      x.L = 0; x.M = 0;
+      var res;
+      if (x.email && x.email.trim()) res = x.email.trim().toLowerCase();
+      else if (x.nom && x.nom.trim()) res = 'NOM' + x.nom.toLowerCase().split(/\s+/).filter(Boolean).join(' ');
+      else if (x.cby && x.cby.trim()) res = 'ADM' + x.cby.trim().toLowerCase();
+      else res = 'CODE' + x.code;
+      x.key = [x.fecha, x.time === null ? 'NT' : x.time, x.zona, res, String(x.decl)].join('|');
+      if (x.blk) return;
+      if (!seen.has(x.key)) {
+        seen.add(x.key); x.L = 1;
+        x.M = (isNum(x.decl) && x.decl >= 1 && x.decl <= 60) ? x.decl : 0;
+      }
+    });
+
+    // UF
+    var byCode = {};
+    r.forEach(function (x) { if (x.uf_nm !== null && x.uf_code) (byCode[x.uf_code] = byCode[x.uf_code] || []).push(x.uf_nm.trim()); });
+    var nmByCode = {}; Object.keys(byCode).forEach(function (k) { nmByCode[k] = mostCommon(byCode[k]); });
+    var n2cSets = {};
+    r.forEach(function (x) {
+      if (x.uf_nm !== null && x.uf_code) {
+        var n = norm(x.uf_nm), c = ALIAS[x.uf_code] || x.uf_code;
+        (n2cSets[n] = n2cSets[n] || new Set()).add(c);
+      }
+    });
+    var N2C = {}; Object.keys(n2cSets).forEach(function (n) { if (n2cSets[n].size === 1) N2C[n] = Array.from(n2cSets[n])[0]; });
+    var pool = {};
+    r.forEach(function (x) {
+      var code = x.uf_code;
+      if (code) {
+        code = ALIAS[code] || code;
+        x.ufk = code; x.ufn = nmByCode[code] || ''; x.uft = 'Con clave';
+      } else {
+        var n = x.uf_nm !== null ? norm(x.uf_nm) : '';
+        var ok = x.prof && n.length >= 4 && BAD.indexOf(n) < 0 && !EXCL.some(function (e) { return n.indexOf(e) >= 0; }) && !/^[\d\W]+$/.test(n);
+        if (ok && N2C[n]) { x.ufk = N2C[n]; x.ufn = nmByCode[N2C[n]] || ''; x.uft = 'Con clave'; }
+        else if (ok) {
+          var nn = x.uf_nm.trim().replace(/[*?~]/g, '').replace(/lavida/g, 'la vida');
+          var k = 'Sin clave: ' + nn.charAt(0).toUpperCase() + nn.slice(1);
+          (pool[n] = pool[n] || []).push(k);
+          x.ufk = n; x.ufn = x.uf_nm.trim(); x.uft = 'Sin clave (solo nombre)'; x._nameonly = true;
+        } else { x.ufk = SINUF; x.ufn = ''; x.uft = 'Sin UF identificada'; }
+      }
+    });
+    var disp = {}; Object.keys(pool).forEach(function (n) { disp[n] = mostCommon(pool[n]); });
+    r.forEach(function (x) { if (x._nameonly) x.ufk = disp[x.ufk]; });
+
+    // Agregados sobre sesiones (L==1)
+    var s = r.filter(function (x) { return x.L === 1; });
+    var sum = function (a, f) { return a.reduce(function (t, x) { return t + f(x); }, 0); };
+    var group = function (arr, kf) {
+      var m = new Map();
+      arr.forEach(function (x) { var k = kf(x), g = m.get(k); if (!g) { g = { k: k, ses: 0, alu: 0 }; m.set(k, g); } g.ses += 1; g.alu += x.M; });
+      return Array.from(m.values());
+    };
+    var zonas = group(s, function (x) { return x.zona; }).map(function (g) { g.z = g.k; g.reg = REGION[g.k] || 'Sin región'; return g; })
+      .sort(function (a, b) { return b.alu - a.alu || b.ses - a.ses; });
+    var esc = group(s, function (x) { return x.escuela; }).sort(function (a, b) { return b.ses - a.ses || b.alu - a.alu; });
+    var reg = group(s, function (x) { return REGION[x.zona] || 'Sin región'; }).sort(function (a, b) { return b.alu - a.alu; });
+    var svcName = function (x) { return x.svc; };
+    var svc = group(s, svcName).sort(function (a, b) { return b.ses - a.ses; });
+    var weekStart = function (t) { var d = new Date(t), wd = (d.getUTCDay() + 6) % 7; return t - wd * 864e5; };
+    var weeks = group(s, function (x) { return weekStart(x.fecha); }).sort(function (a, b) { return a.k - b.k; });
+    var months = group(s, function (x) { var d = new Date(x.fecha); return d.getUTCFullYear() * 100 + d.getUTCMonth() + 1; }).sort(function (a, b) { return a.k - b.k; });
+    // Escuela x región (sesiones y alumnos)
+    var mx = {};
+    s.forEach(function (x) {
+      var rg = REGION[x.zona] || 'Sin región', k = x.escuela + '||' + rg;
+      var g = mx[k] || (mx[k] = { esc: x.escuela, reg: rg, ses: 0, alu: 0 }); g.ses++; g.alu += x.M;
+    });
+    // UF
+    var um = new Map();
+    s.forEach(function (x) {
+      var g = um.get(x.ufk);
+      if (!g) { g = { k: x.ufk, nombre: '', tipo: x.uft, ses: 0, alu: 0, esc: [], zon: [], nm: [] }; um.set(x.ufk, g); }
+      g.ses++; g.alu += x.M; g.esc.push(x.escuela); g.zon.push(x.zona.replace('Zona XR ', '').replace('PrepaTEC ', 'Prepa '));
+      if (x.ufn) g.nm.push(x.ufn);
+    });
+    var ufs = Array.from(um.values()).map(function (g) {
+      var zc = {}; g.zon.forEach(function (z) { zc[z] = (zc[z] || 0) + 1; });
+      var top = Object.keys(zc).sort(function (a, b) { return zc[b] - zc[a]; }).slice(0, 3).map(function (z) { return z + ' (' + zc[z] + ')'; }).join(', ');
+      return { k: g.k, nombre: g.nm.length ? mostCommon(g.nm) : '', tipo: g.tipo, esc: mostCommon(g.esc), ses: g.ses, alu: g.alu, campus: Object.keys(zc).length, top: top };
+    }).sort(function (a, b) { if (a.k === SINUF) return 1; if (b.k === SINUF) return -1; return b.alu - a.alu || b.ses - a.ses; });
+    var fechas = rows.map(function (x) { return x.fecha; });
+    return {
+      meta: { total: total, canc: canc, activas: r.length, nloc: nloc, from: fechas.length ? Math.min.apply(null, fechas) : null, to: fechas.length ? Math.max.apply(null, fechas) : null },
+      kpi: {
+        ses: s.length, alu: sum(s, function (x) { return x.M; }),
+        bloqueos: r.filter(function (x) { return x.blk; }).length,
+        sinconteo: s.filter(function (x) { return x.M === 0; }).length,
+        zonas: zonas.length,
+        alu_prof: sum(s.filter(function (x) { return x.prof; }), function (x) { return x.M; }),
+        alu_est: sum(s.filter(function (x) { return !x.prof; }), function (x) { return x.M; }),
+        ses_prof: s.filter(function (x) { return x.prof; }).length
+      },
+      zonas: zonas, esc: esc, reg: reg, svc: svc, weeks: weeks, months: months, mx: Object.keys(mx).map(function (k) { return mx[k]; }), ufs: ufs,
+      ufStats: {
+        conClave: sum(s.filter(function (x) { return x.uft === 'Con clave'; }), function (x) { return x.M; }),
+        soloNombre: sum(s.filter(function (x) { return x.uft === 'Sin clave (solo nombre)'; }), function (x) { return x.M; }),
+        sinUf: sum(s.filter(function (x) { return x.uft === 'Sin UF identificada'; }), function (x) { return x.M; }),
+        ufsConClave: ufs.filter(function (u) { return u.tipo === 'Con clave'; }).length
+      }
+    };
+  }
+
+  var api = { loadRows: loadRows, compute: compute, SINUF: SINUF, REGION: REGION, num: num, parseDate: parseDate };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ZonasEngine = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+(function(){
+'use strict';
+var SAMPLE = {"meta":{"total":4310,"canc":317,"activas":3993,"nloc":164,"from":1786406400000,"to":1796342400000},"kpi":{"ses":3309,"alu":10178,"bloqueos":138,"sinconteo":15,"zonas":25,"alu_prof":4355,"alu_est":5823,"ses_prof":322},"zonas":[{"k":"PrepaTEC EGL","ses":494,"alu":1735,"z":"PrepaTEC EGL","reg":"PrepaTEC"},{"k":"Zona XR QRO","ses":638,"alu":1351,"z":"Zona XR QRO","reg":"Centro-Occidente"},{"k":"PrepaTEC Esmeralda","ses":65,"alu":984,"z":"PrepaTEC Esmeralda","reg":"PrepaTEC"},{"k":"Zona XR MTY","ses":394,"alu":933,"z":"Zona XR MTY","reg":"MTY"},{"k":"Zona XR PUE","ses":192,"alu":720,"z":"Zona XR PUE","reg":"Centro-Occidente"},{"k":"Zona XR CCM","ses":82,"alu":638,"z":"Zona XR CCM","reg":"CDMX"},{"k":"PrepaTEC CSC","ses":308,"alu":596,"z":"PrepaTEC CSC","reg":"PrepaTEC"},{"k":"PrepaTEC EGS","ses":102,"alu":389,"z":"PrepaTEC EGS","reg":"PrepaTEC"},{"k":"Zona XR SAL","ses":50,"alu":346,"z":"Zona XR SAL","reg":"Centro-Occidente"},{"k":"Zona XR SON","ses":78,"alu":319,"z":"Zona XR SON","reg":"Noroeste"},{"k":"Zona XR TOL","ses":122,"alu":283,"z":"Zona XR TOL","reg":"CDMX"},{"k":"Zona XR GDA","ses":95,"alu":239,"z":"Zona XR GDA","reg":"Centro-Occidente"},{"k":"Zona XR CSF","ses":24,"alu":236,"z":"Zona XR CSF","reg":"CDMX"},{"k":"Zona XR CEM","ses":74,"alu":223,"z":"Zona XR CEM","reg":"CDMX"},{"k":"Zona XR Hidalgo","ses":92,"alu":207,"z":"Zona XR Hidalgo","reg":"Centro-Occidente"},{"k":"Zona XR CHI","ses":73,"alu":199,"z":"Zona XR CHI","reg":"Noroeste"},{"k":"Zona XR Cuernavaca","ses":118,"alu":180,"z":"Zona XR Cuernavaca","reg":"Centro-Occidente"},{"k":"Zona XR Laguna","ses":117,"alu":163,"z":"Zona XR Laguna","reg":"Noroeste"},{"k":"Zona XR SIN","ses":57,"alu":123,"z":"Zona XR SIN","reg":"Noroeste"},{"k":"Zona XR SLP","ses":50,"alu":74,"z":"Zona XR SLP","reg":"Noroeste"},{"k":"Zona XR Leon","ses":23,"alu":66,"z":"Zona XR Leon","reg":"Noroeste"},{"k":"PrepaTEC CVA","ses":6,"alu":48,"z":"PrepaTEC CVA","reg":"PrepaTEC"},{"k":"Zona XR Ciudad Juarez","ses":26,"alu":45,"z":"Zona XR Ciudad Juarez","reg":"Noroeste"},{"k":"PrepaTEC CCU","ses":19,"alu":42,"z":"PrepaTEC CCU","reg":"PrepaTEC"},{"k":"Zona XR Ciudad Obregon","ses":10,"alu":39,"z":"Zona XR Ciudad Obregon","reg":"Centro-Occidente"}],"esc":[{"k":"Preparatoria","ses":2143,"alu":6800},{"k":"EIC Ingeniería y Ciencias","ses":517,"alu":1048},{"k":"EN Negocios","ses":306,"alu":1085},{"k":"EAAD Arquitectura, Arte y Diseño","ses":158,"alu":515},{"k":"EHE Humanidades y Educación","ses":85,"alu":444},{"k":"EMCS Medicina y Cs. de la Salud","ses":58,"alu":209},{"k":"ECSG Cs. Sociales y Gobierno","ses":40,"alu":77},{"k":"Sin dato","ses":2,"alu":0}],"reg":[{"k":"PrepaTEC","ses":994,"alu":3794},{"k":"Centro-Occidente","ses":1195,"alu":3082},{"k":"CDMX","ses":302,"alu":1380},{"k":"Noroeste","ses":424,"alu":989},{"k":"MTY","ses":394,"alu":933}],"svc":[{"k":"ESTUDIANTES - 30 minutos","ses":2467,"alu":4615},{"k":"ESTUDIANTES - 1 hora","ses":520,"alu":1208},{"k":"PROFESORES - 1 estación, 1 hora","ses":322,"alu":4355}],"weeks":[{"k":1786320000000,"ses":6,"alu":9},{"k":1786924800000,"ses":34,"alu":327},{"k":1787529600000,"ses":75,"alu":607},{"k":1788134400000,"ses":116,"alu":304},{"k":1788739200000,"ses":157,"alu":491},{"k":1789344000000,"ses":129,"alu":420},{"k":1789948800000,"ses":228,"alu":673},{"k":1790553600000,"ses":309,"alu":923},{"k":1791158400000,"ses":295,"alu":937},{"k":1791763200000,"ses":295,"alu":811},{"k":1792368000000,"ses":329,"alu":857},{"k":1792972800000,"ses":298,"alu":802},{"k":1793577600000,"ses":209,"alu":573},{"k":1794182400000,"ses":319,"alu":734},{"k":1794787200000,"ses":226,"alu":887},{"k":1795392000000,"ses":279,"alu":774},{"k":1795996800000,"ses":5,"alu":49}],"months":[{"k":202608,"ses":128,"alu":961},{"k":202609,"ses":805,"alu":2500},{"k":202610,"ses":1338,"alu":3700},{"k":202611,"ses":1033,"alu":2968},{"k":202612,"ses":5,"alu":49}],"mx":[{"esc":"EIC Ingeniería y Ciencias","reg":"MTY","ses":148,"alu":255},{"esc":"EAAD Arquitectura, Arte y Diseño","reg":"Centro-Occidente","ses":56,"alu":157},{"esc":"EN Negocios","reg":"MTY","ses":127,"alu":375},{"esc":"Preparatoria","reg":"Centro-Occidente","ses":828,"alu":1929},{"esc":"Preparatoria","reg":"PrepaTEC","ses":979,"alu":3735},{"esc":"EHE Humanidades y Educación","reg":"CDMX","ses":12,"alu":72},{"esc":"EHE Humanidades y Educación","reg":"Centro-Occidente","ses":43,"alu":253},{"esc":"EIC Ingeniería y Ciencias","reg":"CDMX","ses":85,"alu":141},{"esc":"EN Negocios","reg":"Centro-Occidente","ses":80,"alu":223},{"esc":"Preparatoria","reg":"Noroeste","ses":222,"alu":512},{"esc":"ECSG Cs. Sociales y Gobierno","reg":"MTY","ses":16,"alu":32},{"esc":"EHE Humanidades y Educación","reg":"MTY","ses":22,"alu":58},{"esc":"EMCS Medicina y Cs. de la Salud","reg":"Centro-Occidente","ses":28,"alu":147},{"esc":"EAAD Arquitectura, Arte y Diseño","reg":"Noroeste","ses":8,"alu":14},{"esc":"ECSG Cs. Sociales y Gobierno","reg":"CDMX","ses":10,"alu":18},{"esc":"ECSG Cs. Sociales y Gobierno","reg":"Centro-Occidente","ses":7,"alu":12},{"esc":"EN Negocios","reg":"CDMX","ses":43,"alu":348},{"esc":"EN Negocios","reg":"Noroeste","ses":55,"alu":137},{"esc":"EMCS Medicina y Cs. de la Salud","reg":"MTY","ses":19,"alu":32},{"esc":"EIC Ingeniería y Ciencias","reg":"Noroeste","ses":129,"alu":258},{"esc":"EAAD Arquitectura, Arte y Diseño","reg":"CDMX","ses":44,"alu":194},{"esc":"EIC Ingeniería y Ciencias","reg":"Centro-Occidente","ses":153,"alu":361},{"esc":"EMCS Medicina y Cs. de la Salud","reg":"CDMX","ses":7,"alu":19},{"esc":"Preparatoria","reg":"CDMX","ses":101,"alu":588},{"esc":"EAAD Arquitectura, Arte y Diseño","reg":"PrepaTEC","ses":2,"alu":5},{"esc":"EHE Humanidades y Educación","reg":"Noroeste","ses":7,"alu":59},{"esc":"Preparatoria","reg":"MTY","ses":13,"alu":36},{"esc":"EAAD Arquitectura, Arte y Diseño","reg":"MTY","ses":48,"alu":145},{"esc":"EMCS Medicina y Cs. de la Salud","reg":"Noroeste","ses":1,"alu":4},{"esc":"ECSG Cs. Sociales y Gobierno","reg":"PrepaTEC","ses":5,"alu":10},{"esc":"EMCS Medicina y Cs. de la Salud","reg":"PrepaTEC","ses":3,"alu":7},{"esc":"EIC Ingeniería y Ciencias","reg":"PrepaTEC","ses":2,"alu":33},{"esc":"ECSG Cs. Sociales y Gobierno","reg":"Noroeste","ses":2,"alu":5},{"esc":"EN Negocios","reg":"PrepaTEC","ses":1,"alu":2},{"esc":"EHE Humanidades y Educación","reg":"PrepaTEC","ses":1,"alu":2},{"esc":"Sin dato","reg":"MTY","ses":1,"alu":0},{"esc":"Sin dato","reg":"PrepaTEC","ses":1,"alu":0}],"ufs":[{"k":"PC1004","nombre":"Circuitos","tipo":"Con clave","esc":"Preparatoria","ses":922,"alu":2417,"campus":10,"top":"QRO (397), Prepa EGL (285), Prepa CSC (172)"},{"k":"PC3014","nombre":"Materia y Entorno","tipo":"Con clave","esc":"Preparatoria","ses":25,"alu":380,"campus":5,"top":"Prepa Esmeralda (8), TOL (7), SAL (5)"},{"k":"Sin clave: Sociedad Contemporánea del siglo XIX","nombre":"Sociedad Contemporánea del siglo XIX","tipo":"Sin clave (solo nombre)","esc":"Preparatoria","ses":9,"alu":270,"campus":1,"top":"Prepa EGL (9)"},{"k":"AV1011","nombre":"Análisis cinematográfico: de Lumiére al streaming","tipo":"Con clave","esc":"EIC Ingeniería y Ciencias","ses":147,"alu":268,"campus":5,"top":"MTY (60), GDA (56), SIN (13)"},{"k":"PT1000","nombre":"Creatividad y Diseño Digital","tipo":"Con clave","esc":"Preparatoria","ses":13,"alu":224,"campus":2,"top":"Prepa Esmeralda (12), Prepa EGL (1)"},{"k":"PI4010","nombre":"Idiomas","tipo":"Con clave","esc":"Preparatoria","ses":6,"alu":180,"campus":1,"top":"Prepa EGL (6)"},{"k":"NI2025","nombre":"Negociaciones Interculturales","tipo":"Con clave","esc":"EN Negocios","ses":16,"alu":177,"campus":3,"top":"MTY (7), SAL (5), CCM (4)"},{"k":"AR1010B","nombre":"Fundamentos de Diseño","tipo":"Con clave","esc":"EAAD Arquitectura, Arte y Diseño","ses":7,"alu":124,"campus":1,"top":"CCM (7)"},{"k":"PC5037","nombre":"Energía y Transformación I","tipo":"Con clave","esc":"Preparatoria","ses":9,"alu":121,"campus":1,"top":"Prepa Esmeralda (9)"},{"k":"PI3007","nombre":"Idiomas","tipo":"Con clave","esc":"Preparatoria","ses":4,"alu":120,"campus":1,"top":"Prepa EGL (4)"},{"k":"SD1024S","nombre":"Ego sum: Las células que componen mi cuerpo","tipo":"Con clave","esc":"EMCS Medicina y Cs. de la Salud","ses":7,"alu":115,"campus":1,"top":"QRO (7)"},{"k":"PD5021","nombre":"Yo y los demás II","tipo":"Con clave","esc":"Preparatoria","ses":4,"alu":105,"campus":1,"top":"CSF (4)"},{"k":"PL3008","nombre":"Lengua y Literatura I","tipo":"Con clave","esc":"Preparatoria","ses":24,"alu":100,"campus":1,"top":"Prepa EGS (24)"},{"k":"PC5042","nombre":"","tipo":"Con clave","esc":"Preparatoria","ses":56,"alu":96,"campus":1,"top":"QRO (56)"},{"k":"MA1054","nombre":"","tipo":"Con clave","esc":"EIC Ingeniería y Ciencias","ses":24,"alu":95,"campus":1,"top":"PUE (24)"},{"k":"NI3001C","nombre":"Cadenas de Suministro Digitales: Tendencias e Innovación","tipo":"Con clave","esc":"EN Negocios","ses":4,"alu":91,"campus":2,"top":"CCM (3), CSF (1)"},{"k":"NI1005","nombre":"Entorno económico y legar de los negocios","tipo":"Con clave","esc":"EN Negocios","ses":23,"alu":88,"campus":1,"top":"MTY (23)"},{"k":"PI5009","nombre":"Inglés V","tipo":"Con clave","esc":"Preparatoria","ses":13,"alu":86,"campus":3,"top":"Hidalgo (7), Prepa Esmeralda (4), Prepa CVA (2)"},{"k":"PL1000","nombre":"Lengua española, arte y cultura","tipo":"Con clave","esc":"Preparatoria","ses":6,"alu":85,"campus":3,"top":"CEM (3), CHI (2), Prepa EGL (1)"},{"k":"Sin clave: Showroom","nombre":"Showroom","tipo":"Sin clave (solo nombre)","esc":"Preparatoria","ses":3,"alu":75,"campus":1,"top":"CCM (3)"},{"k":"CO1011","nombre":"Argumentation, Debate, and the Art of Persuasion","tipo":"Con clave","esc":"EIC Ingeniería y Ciencias","ses":48,"alu":72,"campus":8,"top":"MTY (41), SON (1), CCM (1)"},{"k":"PI6011","nombre":"Idiomas","tipo":"Con clave","esc":"Preparatoria","ses":4,"alu":69,"campus":2,"top":"Prepa Esmeralda (3), Prepa EGL (1)"},{"k":"RH1005","nombre":"Dimensión estratégica del capital humano","tipo":"Con clave","esc":"EN Negocios","ses":2,"alu":61,"campus":1,"top":"CEM (2)"},{"k":"PI1021","nombre":"Aleman 1","tipo":"Con clave","esc":"Preparatoria","ses":8,"alu":59,"campus":3,"top":"Prepa EGL (4), Prepa EGS (2), Prepa Esmeralda (2)"},{"k":"PI3010","nombre":"Francés 3","tipo":"Con clave","esc":"Preparatoria","ses":5,"alu":58,"campus":1,"top":"Prepa Esmeralda (5)"},{"k":"PI3009","nombre":"Alemán 3","tipo":"Con clave","esc":"Preparatoria","ses":3,"alu":58,"campus":2,"top":"Prepa Esmeralda (2), Prepa EGS (1)"},{"k":"Q1002S","nombre":"","tipo":"Con clave","esc":"EIC Ingeniería y Ciencias","ses":18,"alu":57,"campus":1,"top":"SON (18)"},{"k":"Sin clave: Biblioteca","nombre":"biblioteca","tipo":"Sin clave (solo nombre)","esc":"EHE Humanidades y Educación","ses":3,"alu":56,"campus":1,"top":"PUE (3)"},{"k":"PI5016","nombre":"Inglés Avanzado 5","tipo":"Con clave","esc":"Preparatoria","ses":2,"alu":56,"campus":1,"top":"Prepa Esmeralda (2)"},{"k":"PM4010","nombre":"Investigacion I","tipo":"Con clave","esc":"Preparatoria","ses":2,"alu":56,"campus":1,"top":"Prepa EGL (2)"},{"k":"SD1001","nombre":"Sistema Musculo Esquelético","tipo":"Con clave","esc":"EIC Ingeniería y Ciencias","ses":29,"alu":50,"campus":2,"top":"MTY (26), CCM (3)"},{"k":"Sin clave: Urbanismo","nombre":"Urbanismo","tipo":"Sin clave (solo nombre)","esc":"EAAD Arquitectura, Arte y Diseño","ses":2,"alu":48,"campus":1,"top":"MTY (2)"},{"k":"DL3004B","nombre":"Modularidad y optimización","tipo":"Con clave","esc":"EAAD Arquitectura, Arte y Diseño","ses":15,"alu":42,"campus":1,"top":"MTY (15)"},{"k":"Sin clave: Inglés","nombre":"Inglés","tipo":"Sin clave (solo nombre)","esc":"Preparatoria","ses":6,"alu":42,"campus":2,"top":"PUE (5), Hidalgo (1)"},{"k":"PI2014","nombre":"INGLES AVANZADO II","tipo":"Con clave","esc":"Preparatoria","ses":2,"alu":39,"campus":2,"top":"Prepa EGL (1), Prepa Esmeralda (1)"},{"k":"PC5014","nombre":"Biology III","tipo":"Con clave","esc":"Preparatoria","ses":15,"alu":36,"campus":2,"top":"Prepa EGL (14), CSF (1)"},{"k":"MT4006","nombre":"Estrategias de mercadotecnia","tipo":"Con clave","esc":"EN Negocios","ses":1,"alu":35,"campus":1,"top":"MTY (1)"},{"k":"D1037","nombre":"Brújula Legal en el Mundo Actual","tipo":"Con clave","esc":"EN Negocios","ses":26,"alu":34,"campus":2,"top":"QRO (25), MTY (1)"},{"k":"PI1026","nombre":"Inglés Avanzado 1","tipo":"Con clave","esc":"Preparatoria","ses":2,"alu":34,"campus":1,"top":"Prepa Esmeralda (2)"},{"k":"RI1003S","nombre":"","tipo":"Con clave","esc":"EN Negocios","ses":12,"alu":33,"campus":1,"top":"MTY (12)"},{"k":"EC1023","nombre":"","tipo":"Con clave","esc":"EN Negocios","ses":11,"alu":33,"campus":1,"top":"GDA (11)"},{"k":"MT1003B","nombre":"Market-based innovation","tipo":"Con clave","esc":"EN Negocios","ses":2,"alu":33,"campus":2,"top":"MTY (1), SON (1)"},{"k":"MT2005B","nombre":"Desing of ommichannel Esperiences","tipo":"Con clave","esc":"EN Negocios","ses":2,"alu":30,"campus":1,"top":"TOL (2)"},{"k":"Sin clave: Rifa BC","nombre":"Rifa BC","tipo":"Sin clave (solo nombre)","esc":"Preparatoria","ses":2,"alu":30,"campus":1,"top":"Prepa EGL (2)"},{"k":"PL6011","nombre":"Idiomas","tipo":"Con clave","esc":"Preparatoria","ses":1,"alu":30,"campus":1,"top":"Prepa EGL (1)"},{"k":"NI2029","nombre":"Intercultural Leadership, Management and Communication","tipo":"Con clave","esc":"EN Negocios","ses":1,"alu":30,"campus":1,"top":"MTY (1)"},{"k":"M2001B","nombre":"analisis de materiales y manufactura","tipo":"Con clave","esc":"EIC Ingeniería y Ciencias","ses":1,"alu":30,"campus":1,"top":"MTY (1)"},{"k":"MA1035","nombre":"Sistemas Dinámicos","tipo":"Con clave","esc":"EIC Ingeniería y Ciencias","ses":1,"alu":30,"campus":1,"top":"GDA (1)"},{"k":"H1008S","nombre":"Introduction to Social Service","tipo":"Con clave","esc":"EHE Humanidades y Educación","ses":1,"alu":30,"campus":1,"top":"SAL (1)"},{"k":"A1010","nombre":"","tipo":"Con clave","esc":"EAAD Arquitectura, Arte y Diseño","ses":10,"alu":29,"campus":2,"top":"CSF (5), CCM (5)"},{"k":"PC3009","nombre":"","tipo":"Con clave","esc":"Preparatoria","ses":15,"alu":28,"campus":1,"top":"Prepa EGL (15)"},{"k":"PI4009","nombre":"Inglés IV","tipo":"Con clave","esc":"Preparatoria","ses":9,"alu":28,"campus":2,"top":"Hidalgo (8), Prepa Esmeralda (1)"},{"k":"P1020","nombre":"","tipo":"Con clave","esc":"EAAD Arquitectura, Arte y Diseño","ses":22,"alu":27,"campus":1,"top":"QRO (22)"},{"k":"Sin clave: Business Management 1  (PBI)","nombre":"Business Management 1  (PBI)","tipo":"Sin clave (solo nombre)","esc":"Preparatoria","ses":1,"alu":27,"campus":1,"top":"CCM (1)"},{"k":"TC1033","nombre":"","tipo":"Con clave","esc":"Preparatoria","ses":14,"alu":26,"campus":3,"top":"Prepa CSC (12), CHI (1), Prepa EGL (1)"},{"k":"Sin clave: Vive el desarrollo sustentable","nombre":"Vive el desarrollo sustentable","tipo":"Sin clave (solo nombre)","esc":"EIC Ingeniería y Ciencias","ses":1,"alu":24,"campus":1,"top":"SON (1)"},{"k":"SD1012","nombre":"","tipo":"Con clave","esc":"EIC Ingeniería y Ciencias","ses":7,"alu":22,"campus":2,"top":"CCM (4), MTY (3)"},{"k":"H1001B","nombre":"Estructuras simbólicas en la imagen, la literatura y la música","tipo":"Con clave","esc":"EHE Humanidades y Educación","ses":1,"alu":21,"campus":1,"top":"SAL (1)"},{"k":"PI1016","nombre":"Inglés Avanzado 1","tipo":"Con clave","esc":"Preparatoria","ses":1,"alu":21,"campus":1,"top":"Prepa Esmeralda (1)"},{"k":"DL1024","nombre":"","tipo":"Con clave","esc":"EAAD Arquitectura, Arte y Diseño","ses":5,"alu":20,"campus":1,"top":"QRO (5)"},{"k":"Sin clave: Ilustración digital","nombre":"Ilustración digital","tipo":"Sin clave (solo nombre)","esc":"Preparatoria","ses":5,"alu":20,"campus":1,"top":"QRO (5)"},{"k":"EH1036","nombre":"Futuros posibles: ética y diversidad sostenibles","tipo":"Con clave","esc":"EHE Humanidades y Educación","ses":2,"alu":20,"campus":1,"top":"TOL (2)"},{"k":"P2004","nombre":"Filosofía Política","tipo":"Con clave","esc":"EHE Humanidades y Educación","ses":1,"alu":20,"campus":1,"top":"Leon (1)"},{"k":"Sin clave: Departamento de Español y Literatura","nombre":"Departamento de Español y Literatura","tipo":"Sin clave (solo nombre)","esc":"Preparatoria","ses":1,"alu":20,"campus":1,"top":"CSF (1)"},{"k":"Sin clave: Muralismo","nombre":"muralismo","tipo":"Sin clave (solo nombre)","esc":"EHE Humanidades y Educación","ses":1,"alu":19,"campus":1,"top":"PUE (1)"},{"k":"PC6025","nombre":"","tipo":"Con clave","esc":"Preparatoria","ses":4,"alu":18,"campus":1,"top":"Ciudad Obregon (4)"},{"k":"EH1033","nombre":"Liderazgo inclusivo y gestión de diversidad","tipo":"Con clave","esc":"EHE Humanidades y Educación","ses":1,"alu":18,"campus":1,"top":"SAL (1)"},{"k":"Sin clave: Concentración arte, moda y objeto","nombre":"Concentración arte, moda y objeto","tipo":"Sin clave (solo nombre)","esc":"EAAD Arquitectura, Arte y Diseño","ses":1,"alu":18,"campus":1,"top":"GDA (1)"},{"k":"H1074","nombre":"Ethics and Artificial Intelligence","tipo":"Con clave","esc":"EIC Ingeniería y Ciencias","ses":5,"alu":17,"campus":2,"top":"MTY (3), SON (2)"},{"k":"PI5010","nombre":"Alemán 5","tipo":"Con clave","esc":"Preparatoria","ses":1,"alu":17,"campus":1,"top":"Prepa Esmeralda (1)"},{"k":"DL3005B","nombre":"Experiencia","tipo":"Con clave","esc":"EAAD Arquitectura, Arte y Diseño","ses":7,"alu":15,"campus":1,"top":"MTY (7)"},{"k":"NI2003B","nombre":"Administración de importaciones y sus regulaciones","tipo":"Con clave","esc":"EN Negocios","ses":2,"alu":15,"campus":2,"top":"SAL (1), MTY (1)"},{"k":"ED2001B","nombre":"Análisis de problemáticas educativas","tipo":"Con clave","esc":"EHE Humanidades y Educación","ses":2,"alu":15,"campus":1,"top":"MTY (2)"},{"k":"PD1014","nombre":"Yo y el TEC","tipo":"Con clave","esc":"Preparatoria","ses":1,"alu":15,"campus":1,"top":"Cuernavaca (1)"},{"k":"NI2004B","nombre":"International Service Development: trading intangibles","tipo":"Con clave","esc":"EN Negocios","ses":4,"alu":14,"campus":1,"top":"TOL (4)"},{"k":"AD2006B","nombre":"Diseño estratégico para crear valor (Gpo 500)","tipo":"Con clave","esc":"EN Negocios","ses":1,"alu":14,"campus":1,"top":"CHI (1)"},{"k":"AD1001B","nombre":"","tipo":"Con clave","esc":"EN Negocios","ses":4,"alu":13,"campus":1,"top":"CHI (4)"},{"k":"Sin clave: Inglés Avanzado 1","nombre":"Inglés Avanzado 1","tipo":"Sin clave (solo nombre)","esc":"Preparatoria","ses":1,"alu":13,"campus":1,"top":"Prepa Esmeralda (1)"},{"k":"FZ1012","nombre":"Evaluación de proyectos de inversión","tipo":"Con clave","esc":"EN Negocios","ses":8,"alu":12,"campus":1,"top":"MTY (8)"},{"k":"PI5013","nombre":"Inglés A III","tipo":"Con clave","esc":"Preparatoria","ses":2,"alu":12,"campus":1,"top":"Prepa Esmeralda (2)"},{"k":"Sin clave: Inglés nivel 6","nombre":"inglés nivel 6","tipo":"Sin clave (solo nombre)","esc":"EHE Humanidades y Educación","ses":1,"alu":12,"campus":1,"top":"Ciudad Obregon (1)"},{"k":"TC1004","nombre":"","tipo":"Con clave","esc":"Preparatoria","ses":5,"alu":11,"campus":3,"top":"QRO (3), MTY (1), Prepa EGL (1)"},{"k":"DS1003S","nombre":"","tipo":"Con clave","esc":"EIC Ingeniería y Ciencias","ses":4,"alu":11,"campus":1,"top":"CEM (4)"},{"k":"PC1000","nombre":"","tipo":"Con clave","esc":"Preparatoria","ses":6,"alu":10,"campus":3,"top":"Prepa EGL (3), QRO (2), Prepa CSC (1)"},{"k":"PI1022","nombre":"","tipo":"Con clave","esc":"Preparatoria","ses":4,"alu":10,"campus":1,"top":"Hidalgo (4)"},{"k":"FZ2003S","nombre":"Finanzas personales","tipo":"Con clave","esc":"EN Negocios","ses":2,"alu":10,"campus":1,"top":"MTY (2)"},{"k":"PI4017","nombre":"Advanced English IV","tipo":"Con clave","esc":"Preparatoria","ses":2,"alu":10,"campus":1,"top":"Prepa Esmeralda (2)"},{"k":"AT1002S","nombre":"Technologies in Art","tipo":"Con clave","esc":"EAAD Arquitectura, Arte y Diseño","ses":2,"alu":9,"campus":1,"top":"QRO (2)"},{"k":"PI3012","nombre":"Inglés A I","tipo":"Con clave","esc":"Preparatoria","ses":1,"alu":9,"campus":1,"top":"Prepa Esmeralda (1)"},{"k":"PC5041","nombre":"","tipo":"Con clave","esc":"Preparatoria","ses":3,"alu":8,"campus":1,"top":"SAL (3)"},{"k":"PL1021","nombre":"","tipo":"Con clave","esc":"Preparatoria","ses":2,"alu":7,"campus":1,"top":"Prepa EGL (2)"},{"k":"EM1012","nombre":"","tipo":"Con clave","esc":"EN Negocios","ses":4,"alu":6,"campus":1,"top":"SON (4)"},{"k":"BC1004","nombre":"","tipo":"Con clave","esc":"Preparatoria","ses":3,"alu":6,"campus":1,"top":"QRO (3)"},{"k":"Sin clave: Diseño de videojuegos 3d","nombre":"Diseño de videojuegos 3d","tipo":"Sin clave (solo nombre)","esc":"EAAD Arquitectura, Arte y Diseño","ses":1,"alu":6,"campus":1,"top":"CCM (1)"},{"k":"CF3002","nombre":"Dirección financiera y contraloría estratégica","tipo":"Con clave","esc":"EN Negocios","ses":1,"alu":6,"campus":1,"top":"MTY (1)"},{"k":"EH1002B","nombre":"Creative Writting","tipo":"Con clave","esc":"EHE Humanidades y Educación","ses":1,"alu":5,"campus":1,"top":"MTY (1)"},{"k":"CF3002B","nombre":"Dirección financiera y contraloría estratégica","tipo":"Con clave","esc":"EN Negocios","ses":1,"alu":5,"campus":1,"top":"MTY (1)"},{"k":"CC1029","nombre":"Habilidades socioemocionales para el cambio","tipo":"Con clave","esc":"EMCS Medicina y Cs. de la Salud","ses":1,"alu":5,"campus":1,"top":"QRO (1)"},{"k":"SD1001B","nombre":"","tipo":"Con clave","esc":"EIC Ingeniería y Ciencias","ses":1,"alu":4,"campus":1,"top":"CCM (1)"},{"k":"PI5012","nombre":"","tipo":"Con clave","esc":"Preparatoria","ses":1,"alu":4,"campus":1,"top":"Prepa EGS (1)"},{"k":"P1501","nombre":"","tipo":"Con clave","esc":"Preparatoria","ses":1,"alu":4,"campus":1,"top":"Prepa EGS (1)"},{"k":"SD1010","nombre":"","tipo":"Con clave","esc":"EMCS Medicina y Cs. de la Salud","ses":1,"alu":4,"campus":1,"top":"CHI (1)"},{"k":"PL2000","nombre":"","tipo":"Con clave","esc":"Preparatoria","ses":1,"alu":4,"campus":1,"top":"CEM (1)"},{"k":"TX1033","nombre":"","tipo":"Con clave","esc":"EN Negocios","ses":1,"alu":4,"campus":1,"top":"MTY (1)"},{"k":"Sin clave: Academic Fellow Program","nombre":"Academic Fellow Program","tipo":"Sin clave (solo nombre)","esc":"EN Negocios","ses":1,"alu":4,"campus":1,"top":"CSF (1)"},{"k":"EH1022","nombre":"Del Homo Sapiens al Humano Postdigital","tipo":"Con clave","esc":"EHE Humanidades y Educación","ses":1,"alu":4,"campus":1,"top":"Leon (1)"},{"k":"Sin clave: Ingles 5","nombre":"Ingles 5","tipo":"Sin clave (solo nombre)","esc":"Preparatoria","ses":3,"alu":3,"campus":1,"top":"Cuernavaca (3)"},{"k":"BI2004B","nombre":"","tipo":"Con clave","esc":"EIC Ingeniería y Ciencias","ses":2,"alu":3,"campus":1,"top":"GDA (2)"},{"k":"PC3013","nombre":"","tipo":"Con clave","esc":"Preparatoria","ses":1,"alu":3,"campus":1,"top":"Prepa Esmeralda (1)"},{"k":"Sin clave: Tec io","nombre":"Tec io","tipo":"Sin clave (solo nombre)","esc":"EIC Ingeniería y Ciencias","ses":1,"alu":3,"campus":1,"top":"CHI (1)"},{"k":"BT5007","nombre":"","tipo":"Con clave","esc":"EIC Ingeniería y Ciencias","ses":2,"alu":2,"campus":1,"top":"MTY (2)"},{"k":"Sin clave: Real de plata","nombre":"Real de plata","tipo":"Sin clave (solo nombre)","esc":"EIC Ingeniería y Ciencias","ses":2,"alu":2,"campus":1,"top":"MTY (2)"},{"k":"AV1001","nombre":"","tipo":"Con clave","esc":"EIC Ingeniería y Ciencias","ses":1,"alu":2,"campus":1,"top":"GDA (1)"},{"k":"CF1017","nombre":"","tipo":"Con clave","esc":"EN Negocios","ses":1,"alu":2,"campus":1,"top":"MTY (1)"},{"k":"AV2003B","nombre":"Narrativa documental","tipo":"Con clave","esc":"EHE Humanidades y Educación","ses":1,"alu":2,"campus":1,"top":"TOL (1)"},{"k":"PC5051","nombre":"","tipo":"Con clave","esc":"EIC Ingeniería y Ciencias","ses":1,"alu":2,"campus":1,"top":"SAL (1)"},{"k":"PS2000","nombre":"","tipo":"Con clave","esc":"Preparatoria","ses":1,"alu":2,"campus":1,"top":"QRO (1)"},{"k":"WK2001","nombre":"","tipo":"Con clave","esc":"EN Negocios","ses":1,"alu":2,"campus":1,"top":"Leon (1)"},{"k":"PC1400","nombre":"","tipo":"Con clave","esc":"Preparatoria","ses":1,"alu":2,"campus":1,"top":"QRO (1)"},{"k":"PI4000","nombre":"","tipo":"Con clave","esc":"Preparatoria","ses":1,"alu":2,"campus":1,"top":"Hidalgo (1)"},{"k":"PM5010","nombre":"","tipo":"Con clave","esc":"Preparatoria","ses":1,"alu":2,"campus":1,"top":"Hidalgo (1)"},{"k":"P1400","nombre":"","tipo":"Con clave","esc":"Preparatoria","ses":1,"alu":2,"campus":1,"top":"Hidalgo (1)"},{"k":"PH1009","nombre":"","tipo":"Con clave","esc":"Preparatoria","ses":1,"alu":2,"campus":1,"top":"QRO (1)"},{"k":"S1001B","nombre":"","tipo":"Con clave","esc":"EIC Ingeniería y Ciencias","ses":1,"alu":1,"campus":1,"top":"MTY (1)"},{"k":"AW1011","nombre":"","tipo":"Con clave","esc":"EAAD Arquitectura, Arte y Diseño","ses":1,"alu":1,"campus":1,"top":"GDA (1)"},{"k":"Sin clave: Dibujo anatómico y natural","nombre":"Dibujo anatómico y natural","tipo":"Sin clave (solo nombre)","esc":"EIC Ingeniería y Ciencias","ses":1,"alu":1,"campus":1,"top":"CSF (1)"},{"k":"Sin clave: No se","nombre":"No se","tipo":"Sin clave (solo nombre)","esc":"Preparatoria","ses":1,"alu":1,"campus":1,"top":"SIN (1)"},{"k":"PT3000","nombre":"","tipo":"Con clave","esc":"Preparatoria","ses":1,"alu":1,"campus":1,"top":"SAL (1)"},{"k":"A0156","nombre":"","tipo":"Con clave","esc":"EIC Ingeniería y Ciencias","ses":1,"alu":1,"campus":1,"top":"CHI (1)"},{"k":"Sin clave: Arte","nombre":"Arte","tipo":"Sin clave (solo nombre)","esc":"Preparatoria","ses":1,"alu":1,"campus":1,"top":"Cuernavaca (1)"},{"k":"P1000","nombre":"","tipo":"Con clave","esc":"EIC Ingeniería y Ciencias","ses":1,"alu":1,"campus":1,"top":"QRO (1)"},{"k":"PC6054","nombre":"Biomédicas","tipo":"Con clave","esc":"Preparatoria","ses":1,"alu":1,"campus":1,"top":"Prepa EGL (1)"},{"k":"CO1101","nombre":"","tipo":"Con clave","esc":"EIC Ingeniería y Ciencias","ses":1,"alu":1,"campus":1,"top":"MTY (1)"},{"k":"DL3015B","nombre":"Tecnologías Emergentes y Transformación Digital","tipo":"Con clave","esc":"EAAD Arquitectura, Arte y Diseño","ses":1,"alu":0,"campus":1,"top":"GDA (1)"},{"k":"Sin UF identificada (exploración o clave no válida)","nombre":"","tipo":"Sin UF identificada","esc":"Preparatoria","ses":1535,"alu":2866,"campus":24,"top":"MTY (159), Prepa EGL (140), PUE (128)"}],"ufStats":{"conClave":6617,"soloNombre":695,"sinUf":2866,"ufsConClave":112}};
+var E = window.ZonasEngine;
+var MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+var REGS=['CDMX','Centro-Occidente','MTY','Noroeste','PrepaTEC','Sin región'];
+var REGCOL={'CDMX':'--r-cdmx','Centro-Occidente':'--r-co','MTY':'--r-mty','Noroeste':'--r-no','PrepaTEC':'--r-prepa','Sin región':'--r-none'};
+var $=function(s){return document.querySelector(s);};
+var nf=new Intl.NumberFormat('es-MX');
+var fmt=function(n){return nf.format(n);};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+var dayTxt=function(t,y){var d=new Date(t);return d.getUTCDate()+' '+MES[d.getUTCMonth()]+(y?' '+d.getUTCFullYear():'');};
+var isoDay=function(t){return new Date(t).toISOString().slice(0,10);};
+var signed=function(n){return (n>0?'+':n<0?'−':'')+fmt(Math.abs(n));};
+var pctTxt=function(a,b){if(!b)return '—';var p=(a-b)/b*100;return (p>0?'+':p<0?'−':'')+Math.abs(p).toFixed(0)+'%';};
+
+var state={A:null,B:null,metric:'alu',gran:'w',mx:'alu',uf:{q:'',tipo:'',sort:'alu',dir:-1,all:false}};
+state.A={name:'Estadísticas nacionales 2026',rows:null,result:SAMPLE,sample:true,range:{from:null,to:null}};
+
+function status(msg,err){var s=$('#status');s.textContent=msg||'';s.className='status'+(err?' err':'');}
+
+/* ---------- lectura de archivos ---------- */
+function readFile(file){
+  return new Promise(function(resolve,reject){
+    var fr=new FileReader();
+    fr.onerror=function(){reject(new Error('No pude abrir el archivo.'));};
+    fr.onload=function(){
+      try{
+        var buf=fr.result, wb;
+        if(/\.csv$/i.test(file.name)){
+          var txt=new TextDecoder('utf-8').decode(buf);
+          if(txt.indexOf(String.fromCharCode(65533))>=0) txt=new TextDecoder('windows-1252').decode(buf);
+          if(txt.charCodeAt(0)===0xFEFF) txt=txt.slice(1);
+          wb=XLSX.read(txt,{type:'string',raw:true});
+        }else{
+          wb=XLSX.read(new Uint8Array(buf),{type:'array',raw:true});
+        }
+        var ws=wb.Sheets[wb.SheetNames[0]];
+        var aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+        resolve(E.loadRows(aoa));
+      }catch(e){reject(e);}
+    };
+    fr.readAsArrayBuffer(file);
+  });
+}
+function loadInto(which,file){
+  status('Procesando '+file.name+'…');
+  return readFile(file).then(function(rows){
+    if(!rows.length) throw new Error('El archivo no tiene reservas con fecha válida.');
+    var result=E.compute(rows,{});
+    var o={name:file.name,rows:rows,result:result,sample:false,range:{from:null,to:null}};
+    if(which==='A'){state.A=o;state.B=state.B;}else{state.B=o;}
+    status(file.name+': '+fmt(rows.length)+' reservas leídas.');
+    render();
+  }).catch(function(e){
+    status('No pude leer el archivo: '+(e&&e.message?e.message:e)+' Revisa que sea el reporte de reservas de Mostla (.xls, .xlsx o .csv).',true);
+  });
+}
+function recompute(){
+  var a=state.A; if(!a||!a.rows) return;
+  var f=$('#from').value?E.parseDate($('#from').value):null, t=$('#to').value?E.parseDate($('#to').value):null;
+  a.range={from:f,to:t}; a.result=E.compute(a.rows,{from:f,to:t}); render();
+}
+
+/* ---------- gráficas ---------- */
+function niceMax(v){if(v<=0)return 1;var p=Math.pow(10,Math.floor(Math.log10(v))),f=v/p,n=f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10;return n*p;}
+function drawColumns(el,data,metricLabel){
+  var tip=$('#tip'); var old=el.querySelector('svg'); if(old) old.remove();
+  if(!data.length){var d=document.createElement('div');d.className='empty';d.textContent='Sin sesiones en este periodo.';el.insertBefore(d,tip);return;}
+  var W=Math.max(el.clientWidth,280),H=240,m={l:46,r:8,t:16,b:30};
+  var max=niceMax(Math.max.apply(null,data.map(function(d){return d.val;}))),iw=W-m.l-m.r,ih=H-m.t-m.b,band=iw/data.length,bw=Math.max(3,band*0.68);
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(metricLabel)+' por periodo">';
+  for(var i=0;i<=4;i++){var y=m.t+ih-ih*i/4;s+='<line class="grid" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y+'" y2="'+y+'"/><text class="axis" x="'+(m.l-6)+'" y="'+(y+4)+'" text-anchor="end">'+fmt(max*i/4)+'</text>';}
+  var step=Math.max(1,Math.ceil(46/band));
+  data.forEach(function(d,i){
+    var x=m.l+band*i+(band-bw)/2,h=ih*d.val/max,y=m.t+ih-h;
+    s+='<rect class="bar'+(d.partial?' partial':'')+'" data-i="'+i+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(h,0).toFixed(1)+'" rx="2"/>';
+    if(band>=30) s+='<text class="val" x="'+(x+bw/2).toFixed(1)+'" y="'+(y-4).toFixed(1)+'" text-anchor="middle">'+fmt(d.val)+'</text>';
+    if(i%step===0) s+='<text class="axis" x="'+(x+bw/2).toFixed(1)+'" y="'+(H-10)+'" text-anchor="middle">'+esc(d.label)+'</text>';
+  });
+  s+='</svg>';
+  el.insertAdjacentHTML('afterbegin',s);
+  var svg=el.querySelector('svg');
+  svg.onmousemove=function(ev){
+    var t=ev.target; if(!t.dataset||t.dataset.i===undefined){tip.style.display='none';return;}
+    var d=data[+t.dataset.i]; tip.innerHTML=esc(d.tip); tip.style.display='block';
+    var r=el.getBoundingClientRect(); var x=ev.clientX-r.left+12,y=ev.clientY-r.top-34;
+    if(x+tip.offsetWidth>r.width) x=ev.clientX-r.left-tip.offsetWidth-12;
+    tip.style.left=Math.max(0,x)+'px';tip.style.top=Math.max(0,y)+'px';
+  };
+  svg.onmouseleave=function(){tip.style.display='none';};
+}
+function renderTime(R){
+  var metric=state.metric,gran=state.gran,from=R.meta.from,to=R.meta.to,arr=[],partialAny=false;
+  var mlabel=metric==='alu'?'Alumnos':'Sesiones';
+  if(gran==='w'){
+    arr=R.weeks.map(function(w){
+      var partial=(w.k<from)||(w.k+6*864e5>to); partialAny=partialAny||partial;
+      return {label:dayTxt(w.k),val:w[metric],partial:partial,tip:'Semana del '+dayTxt(w.k,true)+': '+fmt(w.alu)+' alumnos, '+fmt(w.ses)+' sesiones'+(partial?' (semana incompleta)':'')};
+    });
+  }else{
+    arr=R.months.map(function(m){
+      var y=Math.floor(m.k/100),mo=m.k%100-1,ms=Date.UTC(y,mo,1),me=Date.UTC(y,mo+1,0);
+      var partial=(ms<from)||(me>to); partialAny=partialAny||partial;
+      return {label:MES[mo]+' '+String(y).slice(2),val:m[metric],partial:partial,tip:MES[mo]+' '+y+': '+fmt(m.alu)+' alumnos, '+fmt(m.ses)+' sesiones'+(partial?' (mes incompleto)':'')};
+    });
+  }
+  $('#timehint').textContent=mlabel+' por '+(gran==='w'?'semana (lunes a domingo)':'mes')+', según la fecha de la reserva.';
+  drawColumns($('#timechart'),arr,mlabel);
+  $('#partialnote').innerHTML=partialAny?'<span class="swatch"></span>Periodo incompleto: el archivo no cubre todos sus días.':'';
+}
+
+/* barras horizontales */
+function rowsList(el,items,opt){
+  var max=Math.max.apply(null,items.map(function(i){return i.alu;}).concat([1]));
+  var h='<div class="rowh head"><span>'+esc(opt.head||'')+'</span><span></span><span class="num">Alumnos</span><span class="num">Sesiones</span></div>';
+  items.forEach(function(i){
+    var col=i.color?' style="background:var('+i.color+')"':'';
+    h+='<div class="rowh"><span class="nm">'+(i.color?'<span class="dot"'+col+'></span>':'')+'<span>'+esc(i.label)+'</span></span>'
+      +'<span class="barbg"><span class="barfg" style="display:block;width:'+(i.alu/max*100).toFixed(1)+'%'+(i.color?';background:var('+i.color+')':'')+'"></span></span>'
+      +'<span class="num b">'+fmt(i.alu)+'</span><span class="num m">'+fmt(i.ses)+'</span></div>';
+  });
+  el.innerHTML=items.length?h:'<div class="empty">Sin datos.</div>';
+}
+function zoneLabel(z){return z.replace('Zona XR ','').replace('PrepaTEC ','Prepa ');}
+
+function renderKpis(R,B){
+  var rb=B?B.result:null;
+  function delta(a,b,goodUp){
+    if(!rb) return '';
+    var d=a-b,cls=d===0||goodUp===null?'':(d>0===goodUp?'up':'down');
+    return '<div><span class="chip '+cls+'">'+(d>0?'▲':d<0?'▼':'=')+' '+pctTxt(a,b)+' vs comparación</span></div>';
+  }
+  var k=R.kpi,m=R.meta,kb=rb?rb.kpi:null,mb=rb?rb.meta:null;
+  var tiles=[
+    {c:'main',l:'Alumnos impactados',v:k.alu,s:fmt(k.alu_prof)+' en reservas de profesores, '+fmt(k.alu_est)+' de estudiantes',d:kb?delta(k.alu,kb.alu,true):''},
+    {l:'Sesiones de uso',v:k.ses,s:'Sesiones únicas, sin bloqueos',d:kb?delta(k.ses,kb.ses,true):''},
+    {l:'Reservas',v:m.total,s:fmt(m.canc)+' canceladas ('+(m.total?(m.canc/m.total*100).toFixed(1):0)+'%)',d:mb?delta(m.total,mb.total,null):''},
+    {l:'Zonas con uso',v:k.zonas,s:'Con al menos una sesión',d:kb?delta(k.zonas,kb.zonas,null):''},
+    {l:'Sesiones sin conteo',v:k.sinconteo,s:'Cantidad vacía o fuera de 1 a 60',d:''},
+    {l:'Bloqueos excluidos',v:k.bloqueos,s:'Mantenimiento o rangos largos',d:''}
+  ];
+  $('#kpis').innerHTML=tiles.map(function(t){return '<div class="kpi '+(t.c||'')+'"><div class="l">'+esc(t.l)+'</div><div class="v">'+fmt(t.v)+'</div><div class="s">'+esc(t.s)+'</div>'+t.d+'</div>';}).join('');
+}
+
+function renderLists(R){
+  var present={}; R.zonas.forEach(function(z){present[z.reg]=true;});
+  $('#regleg').innerHTML=REGS.filter(function(r){return present[r];}).map(function(r){return '<span><span class="dot" style="background:var('+REGCOL[r]+')"></span>'+esc(r)+'</span>';}).join('');
+  rowsList($('#zonelist'),R.zonas.map(function(z){return {label:zoneLabel(z.z),alu:z.alu,ses:z.ses,color:REGCOL[z.reg]};}),{head:'Zona'});
+  rowsList($('#esclist'),R.esc.slice().sort(function(a,b){return b.alu-a.alu||b.ses-a.ses;}).map(function(e){return {label:e.k,alu:e.alu,ses:e.ses};}),{head:'Escuela'});
+  rowsList($('#svclist'),R.svc.map(function(e){return {label:e.k,alu:e.alu,ses:e.ses};}),{head:'Servicio'});
+  rowsList($('#reglist'),R.reg.map(function(e){return {label:e.k,alu:e.alu,ses:e.ses,color:REGCOL[e.k]};}),{head:'Región'});
+}
+
+function renderMx(R){
+  var met=state.mx,regs=REGS.filter(function(r){return R.mx.some(function(x){return x.reg===r;});});
+  var escs=R.esc.slice().sort(function(a,b){return b[met]-a[met];}).map(function(e){return e.k;});
+  var cell={},max=1,rt={},ct={},tot=0;
+  R.mx.forEach(function(x){cell[x.esc+'|'+x.reg]=x[met];max=Math.max(max,x[met]);rt[x.esc]=(rt[x.esc]||0)+x[met];ct[x.reg]=(ct[x.reg]||0)+x[met];tot+=x[met];});
+  var h='<tr><th>Escuela</th>'+regs.map(function(r){return '<th class="n">'+esc(r)+'</th>';}).join('')+'<th class="n">Total</th></tr>';
+  escs.forEach(function(e){
+    h+='<tr><td>'+esc(e)+'</td>'+regs.map(function(r){var v=cell[e+'|'+r]||0,a=v?(0.08+0.55*v/max):0;return '<td class="h" style="background:rgba(0,40,183,'+a.toFixed(2)+');'+(a>0.4?'color:#fff;':'')+'">'+(v?fmt(v):'')+'</td>';}).join('')+'<td class="n"><b>'+fmt(rt[e]||0)+'</b></td></tr>';
+  });
+  h+='<tr><td><b>Total</b></td>'+regs.map(function(r){return '<td class="n"><b>'+fmt(ct[r]||0)+'</b></td>';}).join('')+'<td class="n"><b>'+fmt(tot)+'</b></td></tr>';
+  $('#mx').innerHTML=h;
+}
+
+function renderUF(R){
+  var st=R.ufStats,total=R.kpi.alu||1,lig=st.conClave+st.soloNombre;
+  $('#uffacts').innerHTML='<span><b>'+(lig/total*100).toFixed(1)+'%</b> de los alumnos ligados a una UF</span>'
+    +'<span><b>'+fmt(st.conClave)+'</b> con clave</span><span><b>'+fmt(st.soloNombre)+'</b> solo con nombre</span><span><b>'+fmt(st.sinUf)+'</b> sin UF identificada</span><span><b>'+fmt(st.ufsConClave)+'</b> UFs distintas con clave</span>';
+  var u=state.uf,q=u.q.trim().toLowerCase();
+  var list=R.ufs.filter(function(x){return (!u.tipo||x.tipo===u.tipo)&&(!q||(x.k+' '+x.nombre).toLowerCase().indexOf(q)>=0);});
+  var dir=u.dir,key=u.sort;
+  list=list.slice().sort(function(a,b){
+    if(a.k===E.SINUF) return 1; if(b.k===E.SINUF) return -1;
+    var va=a[key],vb=b[key]; if(typeof va==='string') return dir*va.localeCompare(vb,'es');
+    return dir*(va-vb)||(b.alu-a.alu);
+  });
+  var shown=u.all||q||u.tipo?list:list.slice(0,25);
+  var cols=[['k','UF',0],['nombre','Nombre en el formulario',0],['tipo','Tipo',0],['esc','Escuela principal',0],['ses','Sesiones',1],['alu','Alumnos',1],['pct','% del total',1],['campus','Zonas',1]];
+  var h='<tr><th class="n">#</th>'+cols.map(function(c){var arrow=key===c[0]?(dir>0?' ▲':' ▼'):'';return '<th class="'+(c[2]?'n ':'')+(c[0]!=='pct'?'sortable':'')+'" data-k="'+c[0]+'">'+esc(c[1])+arrow+'</th>';}).join('')+'<th>Zonas con más sesiones</th></tr>';
+  shown.forEach(function(x,i){
+    var pc=x.tipo==='Con clave'?'c':x.tipo==='Sin clave (solo nombre)'?'s':'u';
+    var nm=x.k===E.SINUF?'Sin UF identificada':x.k;
+    h+='<tr><td class="n">'+(x.k===E.SINUF?'':(i+1))+'</td><td class="nm"><b>'+esc(nm)+'</b></td><td>'+esc(x.k===E.SINUF?'Exploración o clave no válida':x.nombre)+'</td><td><span class="pill '+pc+'">'+esc(x.tipo)+'</span></td><td>'+esc(x.esc)+'</td><td class="n">'+fmt(x.ses)+'</td><td class="n"><b>'+fmt(x.alu)+'</b></td><td class="n">'+(x.alu/total*100).toFixed(1)+'%</td><td class="n">'+x.campus+'</td><td>'+esc(x.top)+'</td></tr>';
+  });
+  if(!shown.length) h+='<tr><td colspan="10" class="empty">Ninguna UF coincide con la búsqueda.</td></tr>';
+  $('#uftable').innerHTML=h;
+  var more=$('#ufmore');
+  if(!u.all&&!q&&!u.tipo&&list.length>25){more.hidden=false;more.textContent='Mostrar las '+fmt(list.length)+' UFs';}else more.hidden=true;
+  Array.prototype.forEach.call($('#uftable').querySelectorAll('th.sortable'),function(th){
+    th.onclick=function(){var k=th.dataset.k;if(u.sort===k)u.dir=-u.dir;else{u.sort=k;u.dir=(k==='k'||k==='nombre'||k==='tipo'||k==='esc')?1:-1;}renderUF(state.A.result);};
+  });
+}
+
+function renderCompare(){
+  var A=state.A,B=state.B,card=$('#cmpcard');
+  $('#cmpclear').hidden=!B;
+  if(!B){card.hidden=true;return;}
+  card.hidden=false;
+  var a=A.result,b=B.result;
+  $('#cmpnote').textContent='Actual: '+periodTxt(a)+'. Comparación ('+B.name+'): '+periodTxt(b)+'. El cambio es actual menos comparación.';
+  var rows=[['Alumnos impactados',a.kpi.alu,b.kpi.alu],['Sesiones de uso',a.kpi.ses,b.kpi.ses],['Alumnos en reservas de profesores',a.kpi.alu_prof,b.kpi.alu_prof],['Alumnos en reservas de estudiantes',a.kpi.alu_est,b.kpi.alu_est],['Reservas',a.meta.total,b.meta.total],['Reservas canceladas',a.meta.canc,b.meta.canc],['Zonas con uso',a.kpi.zonas,b.kpi.zonas]];
+  var h='<tr><th>Indicador</th><th class="n">Actual</th><th class="n">Comparación</th><th class="n">Cambio</th><th class="n">%</th></tr>';
+  rows.forEach(function(r){var d=r[1]-r[2];h+='<tr><td>'+esc(r[0])+'</td><td class="n"><b>'+fmt(r[1])+'</b></td><td class="n">'+fmt(r[2])+'</td><td class="n '+(d>0?'pos':d<0?'neg':'')+'">'+signed(d)+'</td><td class="n '+(d>0?'pos':d<0?'neg':'')+'">'+pctTxt(r[1],r[2])+'</td></tr>';});
+  $('#cmpkpi').innerHTML=h;
+  var map={};a.zonas.forEach(function(z){map[z.z]={z:z.z,a:z.alu,b:0};});b.zonas.forEach(function(z){(map[z.z]=map[z.z]||{z:z.z,a:0,b:0}).b=z.alu;});
+  var zs=Object.keys(map).map(function(k){var o=map[k];o.d=o.a-o.b;return o;}).sort(function(x,y){return x.d-y.d;});
+  var mx=Math.max.apply(null,zs.map(function(z){return Math.abs(z.d);}).concat([1]));
+  var h2='<tr><th>Zona (alumnos)</th><th class="n">Actual</th><th class="n">Comp.</th><th>Cambio</th><th class="n"></th></tr>';
+  zs.forEach(function(z){
+    var w=Math.abs(z.d)/mx*50,pos=z.d>=0;
+    h2+='<tr><td>'+esc(zoneLabel(z.z))+'</td><td class="n">'+fmt(z.a)+'</td><td class="n">'+fmt(z.b)+'</td><td><div class="diverge"><i style="'+(pos?'left:50%':'right:50%')+';width:'+w.toFixed(1)+'%;background:var('+(pos?'--good':'--bad')+')"></i></div></td><td class="n '+(z.d>0?'pos':z.d<0?'neg':'')+'">'+signed(z.d)+'</td></tr>';
+  });
+  $('#cmpzone').innerHTML=h2;
+}
+
+function periodTxt(R){return R.meta.from===null?'sin fechas':dayTxt(R.meta.from,true)+' al '+dayTxt(R.meta.to,true);}
+
+function render(){
+  var A=state.A,R=A.result;
+  $('#period').textContent=(A.sample?'Periodo precargado: ':'Archivo '+A.name+': ')+periodTxt(R)+(A.sample?'':'');
+  var tag=$('#srctag');tag.textContent=A.sample?'Periodo precargado':'Datos de '+A.name;tag.className='tag'+(A.sample?' sample':'');
+  var rng=$('#range');rng.hidden=A.sample;
+  if(!A.sample&&A.rows){
+    var fs=A.rows.map(function(r){return r.fecha;}),mn=Math.min.apply(null,fs),mxd=Math.max.apply(null,fs);
+    $('#from').min=$('#to').min=isoDay(mn);$('#from').max=$('#to').max=isoDay(mxd);
+    $('#from').value=A.range.from!==null?isoDay(A.range.from):'';$('#to').value=A.range.to!==null?isoDay(A.range.to):'';
+  }
+  renderKpis(R,state.B);renderTime(R);renderLists(R);renderMx(R);renderUF(R);renderCompare();
+}
+
+/* ---------- eventos ---------- */
+function pick(which){return function(ev){var f=ev.target.files&&ev.target.files[0];if(f)loadInto(which,f);ev.target.value='';};}
+$('#file').addEventListener('change',pick('A'));
+$('#file2').addEventListener('change',function(ev){var f=ev.target.files&&ev.target.files[0];if(f)loadInto('B',f);ev.target.value='';});
+$('#cmpclear').addEventListener('click',function(){state.B=null;render();});
+$('#from').addEventListener('change',recompute);$('#to').addEventListener('change',recompute);
+$('#rangereset').addEventListener('click',function(){$('#from').value='';$('#to').value='';recompute();});
+var drop=$('#drop');
+['dragenter','dragover'].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.add('drag');});});
+['dragleave','drop'].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.remove('drag');});});
+drop.addEventListener('drop',function(e){var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)loadInto('A',f);});
+function seg(id,key){
+  $(id).addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;state[key]=b.dataset.v;
+    Array.prototype.forEach.call($(id).querySelectorAll('button'),function(x){x.setAttribute('aria-pressed',String(x===b));});
+    if(key==='mx')renderMx(state.A.result);else renderTime(state.A.result);});
+}
+seg('#segmetric','metric');seg('#seggran','gran');seg('#segmx','mx');
+$('#ufq').addEventListener('input',function(e){state.uf.q=e.target.value;renderUF(state.A.result);});
+$('#uftipo').addEventListener('change',function(e){state.uf.tipo=e.target.value;renderUF(state.A.result);});
+$('#ufmore').addEventListener('click',function(){state.uf.all=true;renderUF(state.A.result);});
+var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){renderTime(state.A.result);},120);});
+render();
+})();
+</script>
+</body>
+</html>
